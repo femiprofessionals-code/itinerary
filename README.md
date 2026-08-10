@@ -61,12 +61,24 @@ Run `node build.js` only after editing something in `src/`.
   Solid is the main route; the dashed chord across the middle is the second
   departure via Taipei, cutting the corner to meet everyone in Bali. Numbered
   nodes are the five stays; small ticks are airports passed through (AUH, SIN,
-  TPE, HKG, ICN). Tapping a city opens its leg.
+  TPE, HKG, ICN). A brass arc shows how far round the world the open leg sits,
+  and the same numeral appears on the node and its nav pill so the two read as
+  one object. Tapping a city opens its leg.
+- **No emoji.** Every mark is a drawn SVG symbol in a sprite at the top of the
+  page, so the icons render identically on every device and sit properly beside
+  the Bodoni. Add one by appending a `<symbol>` and referencing its id from a
+  day's `icon` field.
+- **Flights are a component, not a sentence.** Each flight renders as a strip —
+  airport code, local time and city at both ends, duration and any note (red-eye,
+  arrival date) down the middle. All of it comes from the PDF.
 - **Motion.** The route draws itself on load, the second departure fades in after
   it, the active city pulses, and day rows stagger in on leg change. All of it
   collapses under `prefers-reduced-motion`.
 - **Accessibility.** Cities and pills are real buttons with labels, arrow keys move
   between legs, focus rings are visible, and nothing scrolls sideways.
+- **Print.** The screen shows one leg at a time; printing expands all of them, so
+  Cmd-P gives you the whole seventeen days — one leg per page, then the travel
+  notes — in black on white with the backgrounds and glows stripped out.
 
 ## Source and open questions
 
