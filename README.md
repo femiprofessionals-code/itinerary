@@ -72,8 +72,18 @@ Run `node build.js` only after editing something in `src/`.
   airport code, local time and city at both ends, duration and any note (red-eye,
   arrival date) down the middle. All of it comes from the PDF.
 - **Motion.** The route draws itself on load, the second departure fades in after
-  it, the active city pulses, and day rows stagger in on leg change. All of it
-  collapses under `prefers-reduced-motion`.
+  it, the trip figures count up when they scroll into view, the active city pops
+  and pulses, day rows stagger in, and each flight's aircraft taxis onto its
+  track. Cards enter from the side you came from, so moving through the trip has
+  a direction. All of it collapses under `prefers-reduced-motion`.
+- **Navigation.** Three ways through the trip, because different people reach for
+  different ones: tap a city on the chart, tap a pill, or use the previous/next
+  buttons at the foot of each card. On a touch screen you can also swipe the card
+  sideways — the gesture only fires on a decisive horizontal flick, so vertical
+  scrolling is never hijacked. Arrow keys work throughout.
+- **Breakpoints.** Phone first at a single column; a wider single column from
+  600px so tablets are not a stretched phone; the two-column sticky-chart layout
+  from 900px. Verified with no horizontal scroll from 320px to 1920px.
 - **Accessibility.** Cities and pills are real buttons with labels, arrow keys move
   between legs, focus rings are visible, and nothing scrolls sideways.
 - **Print.** The screen shows one leg at a time; printing expands all of them, so

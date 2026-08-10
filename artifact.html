@@ -221,7 +221,13 @@
   .port-name{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.012em;fill:rgba(246,231,207,.66);transition:fill .5s var(--ease)}
   .port-halo{fill:none;stroke:var(--brass);stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center}
   .port-hit:hover .port-name{fill:rgba(246,231,207,.92)}
-  .port-hit.on .port-disc{fill:var(--brass);stroke:var(--brass-hi)}
+  .port-hit.on .port-disc{
+    fill:var(--brass);stroke:var(--brass-hi);
+    transform-box:fill-box;transform-origin:center;
+    animation:pop .55s var(--ease);
+  }
+  @keyframes pop{0%{transform:scale(1)}42%{transform:scale(1.24)}100%{transform:scale(1)}}
+  .port-hit:active .port-disc{transform-box:fill-box;transform-origin:center;transform:scale(.9)}
   .port-hit.on .port-num{fill:#06232C}
   .port-hit.on .port-name{fill:var(--cream-hi)}
   .port-hit.on .port-glow{opacity:1}
@@ -262,6 +268,9 @@
     display:flex;gap:8px;overflow-x:auto;
     padding:2px var(--pad);margin:0 calc(var(--pad) * -1);
     scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    /* fade the ends so it reads as scrollable */
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
   }
   .rail::-webkit-scrollbar{display:none}
 
@@ -283,6 +292,7 @@
   }
   .pill .n svg{width:12px;height:12px;stroke:var(--brass);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s var(--ease)}
   .pill:hover{border-color:rgba(246,231,207,.44);transform:translateY(-1px)}
+  .pill:active{transform:scale(.96)}
   .pill:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
   .pill.on{
     background:linear-gradient(172deg,var(--cream-hi),var(--cream));
@@ -300,9 +310,22 @@
     box-shadow:0 0 0 1px rgba(17,44,52,.09),0 1px 0 rgba(255,255,255,.75) inset,0 30px 60px -28px rgba(0,10,14,.85);
   }
   .card::after{content:"";position:absolute;inset:7px;border-radius:11px;box-shadow:0 0 0 1px rgba(17,44,52,.07);pointer-events:none}
+
+  /* the card enters from the side you came from, so moving through the trip
+     has a direction instead of everything fading in place */
   .card.swap{animation:rise .62s var(--ease) both}
+  .card.swap.from-next{animation:slideNext .58s var(--ease) both}
+  .card.swap.from-prev{animation:slidePrev .58s var(--ease) both}
   @keyframes rise{
     from{opacity:0;transform:translateY(16px) scale(.992);filter:blur(3px)}
+    to{opacity:1;transform:none;filter:blur(0)}
+  }
+  @keyframes slideNext{
+    from{opacity:0;transform:translateX(30px) scale(.992);filter:blur(3px)}
+    to{opacity:1;transform:none;filter:blur(0)}
+  }
+  @keyframes slidePrev{
+    from{opacity:0;transform:translateX(-30px) scale(.992);filter:blur(3px)}
     to{opacity:1;transform:none;filter:blur(0)}
   }
 
@@ -414,12 +437,29 @@
   .flight .track{
     margin:5px 0;display:flex;align-items:center;gap:4px;
   }
-  .flight .track .rule{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(17,44,52,.28),transparent)}
+  .flight .track .rule{
+    flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(17,44,52,.28),transparent);
+    transform-origin:center;
+  }
   .flight .track svg{
     width:13px;height:13px;flex:0 0 auto;
     stroke:#8A5A12;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
     transform:rotate(90deg);
   }
+  /* the aircraft taxis onto its track as the leg opens */
+  .card.swap .flight .track svg{
+    animation:taxi .8s var(--ease) both;
+    animation-delay:calc(var(--i) * 55ms + .34s);
+  }
+  .card.swap .flight .track .rule{
+    animation:extend .8s var(--ease) both;
+    animation-delay:calc(var(--i) * 55ms + .3s);
+  }
+  @keyframes taxi{
+    from{transform:translateX(-14px) rotate(90deg);opacity:0}
+    to{transform:translateX(0) rotate(90deg);opacity:1}
+  }
+  @keyframes extend{from{transform:scaleX(.2);opacity:0}to{transform:scaleX(1);opacity:1}}
   .flight .fnote{
     font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -439,6 +479,42 @@
   .day.star .halo{
     position:absolute;left:-13px;right:-13px;top:-9px;bottom:6px;border-radius:12px;
     background:linear-gradient(96deg,rgba(233,162,59,.19),rgba(233,162,59,.02));z-index:0;
+  }
+
+  /* ---------- move between legs from the foot of the card ---------- */
+  .legnav{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    margin:8px -4px 0;padding-top:16px;
+    border-top:1px solid var(--rule);
+  }
+  .lnav{
+    display:flex;align-items:center;gap:9px;
+    padding:11px 13px;border-radius:11px;
+    background:rgba(17,44,52,.04);
+    box-shadow:0 0 0 1px rgba(17,44,52,.07) inset;
+    border:0;cursor:pointer;text-align:left;font-family:var(--body);
+    transition:background .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease);
+  }
+  .lnav:hover{background:rgba(17,44,52,.07);transform:translateY(-1px)}
+  .lnav:active{transform:scale(.98)}
+  .lnav:focus-visible{outline:2px solid var(--brass-lo);outline-offset:2px}
+  .lnav.next{grid-column:2;flex-direction:row-reverse;text-align:right}
+  .lnav svg{
+    width:15px;height:15px;flex:0 0 auto;
+    stroke:#8A5A12;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+    transition:transform .3s var(--ease);
+  }
+  .lnav.next svg{transform:rotate(180deg)}
+  .lnav:hover svg{transform:translateX(-2px)}
+  .lnav.next:hover svg{transform:rotate(180deg) translateX(-2px)}
+  .lnav .tx{min-width:0}
+  .lnav .tx i{
+    display:block;font-style:normal;
+    font-family:var(--mono);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);
+  }
+  .lnav .tx b{
+    display:block;margin-top:3px;font-size:14px;font-weight:700;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
 
   /* ================= notes ================= */
@@ -469,6 +545,19 @@
     margin-top:20px;font-family:var(--display);font-style:italic;font-size:1.5rem;letter-spacing:.02em;
     background-image:linear-gradient(100deg,var(--brass-lo),var(--brass) 30%,var(--brass-hi) 50%,var(--brass) 70%,var(--brass-lo));
     -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  /* ================= tablet ================= */
+  @media (min-width:600px) and (max-width:899px){
+    :root{--pad:30px}
+    .wrap{max-width:700px}
+    .hero{padding:60px 0 22px}
+    .lede{max-width:40ch;font-size:1.12rem}
+    .card{padding:28px 26px 14px}
+    .note-grid{grid-template-columns:1fr 1fr}
+    .note{padding:21px 22px}
+    .day .detail{max-width:56ch}
+    .flight{max-width:460px}
   }
 
   /* ================= desktop ================= */
@@ -516,7 +605,7 @@
   /* ================= print: the whole trip, on paper ================= */
   @media print{
     @page{margin:14mm}
-    .bg,.grain,.rail-wrap,.chart-cap,.groups{display:none !important}
+    .bg,.grain,.rail-wrap,.chart-cap,.groups,.legnav{display:none !important}
     body,.page{background:#fff !important;color:#111 !important}
     .page{background-image:none !important}
     .wrap{max-width:none;padding:0}
@@ -581,6 +670,9 @@
     <circle cx="8.6" cy="8" r="3"/>
     <circle cx="16" cy="9.4" r="2.5"/>
     <path d="M2.8 20.2c0-3.2 2.6-5.4 5.8-5.4s5.8 2.2 5.8 5.4M16.4 14.9c2.7.2 4.8 2.2 4.8 5.3"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M15 5.4 8.4 12l6.6 6.6"/>
   </symbol>
   <symbol id="i-city" viewBox="0 0 24 24">
     <path d="M3.4 20.6h17.2M5.6 20.6V8.2l5.2-3.4v15.8M10.8 20.6h7.6V11l-7.6-2.6"/>
@@ -946,6 +1038,17 @@ function flightBlock(f){
     </div>`;
 }
 
+function legnavHTML(leg){
+  const i = LEGS.indexOf(leg);
+  const prev = LEGS[i - 1], next = LEGS[i + 1];
+  if (!prev && !next) return "";
+  const btn = (l, kind) => l ? `<button class="lnav ${kind}" type="button" data-go="${l.id}">
+      ${ico("arrow")}
+      <span class="tx"><i>${kind === "prev" ? "Previous" : "Next"}</i><b>${esc(l.name)}</b></span>
+    </button>` : "";
+  return `<nav class="legnav" aria-label="Move between legs">${btn(prev,"prev")}${btn(next,"next")}</nav>`;
+}
+
 function cardHTML(leg, animate){
   const days = leg.days.map((d, i) => `
     <li class="day${d.star ? " star" : ""}" style="--i:${i}">
@@ -958,7 +1061,8 @@ function cardHTML(leg, animate){
       }${flightBlock(d.flight)}</div>
     </li>`).join("");
 
-  return `<article class="card${animate ? " swap" : ""}" role="tabpanel" aria-label="${esc(leg.name)}">
+  const anim = animate ? ` swap${animate === true ? "" : " from-" + animate}` : "";
+  return `<article class="card${anim}" role="tabpanel" aria-label="${esc(leg.name)}">
       <div class="card-top">
         <span class="glyph" aria-hidden="true">${leg.num ? leg.num : ico("plane")}</span>
         <div class="dates">
@@ -971,6 +1075,7 @@ function cardHTML(leg, animate){
       ${stayBlock(leg)}
       <p class="summary">${esc(leg.summary)}</p>
       <ul class="days">${days}</ul>
+      ${legnavHTML(leg)}
     </article>`;
 }
 
@@ -979,9 +1084,12 @@ const CIRC = 2 * Math.PI * 100;
 
 function select(id, scroll){
   if (id === current) return;
+  const from = LEGS.findIndex(l => l.id === current);
+  const to = LEGS.findIndex(l => l.id === id);
+  const dir = from < 0 ? true : (to > from ? "next" : "prev");
   current = id;
-  const leg = LEGS.find(l => l.id === id);
-  cardHost.innerHTML = cardHTML(leg, true);
+  const leg = LEGS[to];
+  cardHost.innerHTML = cardHTML(leg, dir);
 
   // brass arc shows how far round the world this leg sits
   const shown = CIRC * (leg.arc / 360);
@@ -1006,6 +1114,33 @@ rail.addEventListener("click", e => {
   const p = e.target.closest(".pill");
   if (p) select(p.dataset.go, true);
 });
+
+/* the prev / next buttons at the foot of each card */
+cardHost.addEventListener("click", e => {
+  const b = e.target.closest(".lnav");
+  if (!b) return;
+  select(b.dataset.go, true);
+  document.querySelector(".stage").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+/* swipe sideways through the trip on a touch screen */
+let tX = 0, tY = 0, tracking = false;
+const stage = document.querySelector(".stage");
+stage.addEventListener("touchstart", e => {
+  if (e.touches.length !== 1) { tracking = false; return; }
+  tX = e.touches[0].clientX; tY = e.touches[0].clientY; tracking = true;
+}, {passive:true});
+stage.addEventListener("touchend", e => {
+  if (!tracking) return;
+  tracking = false;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - tX, dy = t.clientY - tY;
+  // only a decisive horizontal flick counts, so vertical scrolling still works
+  if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
+  const i = LEGS.findIndex(l => l.id === current);
+  const j = dx < 0 ? i + 1 : i - 1;
+  if (j >= 0 && j < LEGS.length) select(LEGS[j].id, true);
+}, {passive:true});
 
 ports.forEach(p => {
   p.addEventListener("click", () => {
@@ -1034,8 +1169,33 @@ orbit.style.setProperty("--len", len);
 comet.style.setProperty("--len", len);
 comet.style.strokeDasharray = `14 ${len - 14}`;
 
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* the trip figures count up the first time they come into view */
+function countUp(root){
+  root.querySelectorAll("b").forEach((el, i) => {
+    const target = parseInt(el.textContent, 10);
+    if (!Number.isFinite(target) || still) return;
+    const dur = 900 + i * 90;
+    let t0 = null;
+    el.textContent = "0";
+    const step = ts => {
+      if (t0 === null) t0 = ts;
+      const k = Math.min(1, (ts - t0) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step); else el.textContent = target;
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 const io = new IntersectionObserver((entries) => {
-  entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add("in");
+    if (en.target.classList.contains("stats")) countUp(en.target);
+    io.unobserve(en.target);
+  });
 }, {rootMargin:"0px 0px -8% 0px", threshold:.06});
 document.querySelectorAll(".rise").forEach(el => io.observe(el));
 
