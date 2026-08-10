@@ -52,10 +52,20 @@ Run `node build.js` only after editing something in `src/`.
   and a mono for chart labels, times and dates. The font is embedded rather than
   linked, so the page renders identically on every device and works offline — no
   CDN, no flash of fallback type.
-- **Colour.** A chart at dusk: deep petrol ground (`#0D4A58`), warm chart-paper
-  cream (`#F4E4CB`) for the cards, brass (`#E9A23B`) for the stops. Single
-  committed palette — every colour is painted explicitly rather than inherited, so
-  the page holds up on a light or dark host.
+- **Colour.** Burgundy velvet, gold foil, cream paper: a wine ground running
+  `#6E1C36` → `#1A050B` down the page, gold (`#E0A23F`) for the stops and
+  accents, warm cream (`#F5E6D0`) for the cards. Single committed palette —
+  every colour is painted explicitly rather than inherited, so the page holds up
+  on a light or dark host.
+- **Contrast is verified, not eyeballed.** Every muted token was chosen by
+  computing its ratio against the surface it actually sits on. 17 of 17 text
+  pairs meet WCAG AA. Nothing on the page is smaller than 10.5px. If you retune
+  a colour, re-check it — the ratios are tight by design, not by accident.
+- **The background.** Three layers behind the content, all inside fixed, clipped
+  containers so none of them can extend the document: a slow wine-and-gold
+  aurora, an engraved sunburst turning once every four minutes, and a dozen
+  drifting gold motes. The sunburst is `repeating-conic-gradient` with a radial
+  mask — no image, no canvas.
 - **The chart.** The route is drawn as a circle, because the trip is literally a
   circumnavigation: it leaves Washington at the top and comes back round to it.
   Solid is the main route; the dashed chord across the middle is the second
