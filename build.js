@@ -25,12 +25,15 @@ const doc = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Berry Eurosummer 2026 — two weeks across the Mediterranean: the Amalfi Coast, Lake Como, Monaco and a birthday finale in St Tropez.">
-<meta name="theme-color" content="#0D4A58">
-<meta property="og:title" content="Berry Eurosummer 2026">
-<meta property="og:description" content="Two weeks across the Mediterranean — 7 to 21 August 2026.">
+<meta name="description" content="The Tour — seventeen days around the world for Ukeme Falade's sixtieth, 14 to 30 August 2026: Washington, Jakarta, Surabaya, Sydney, Bali, Guangzhou and home via Hong Kong and Seoul.">
+<meta name="theme-color" content="#4A1226">
+<link rel="canonical" href="https://www.ukemeturns60.com/tour">
+<meta property="og:title" content="The Tour — Ukeme Turns 60">
+<meta property="og:description" content="Seventeen days around the world, 14–30 August 2026. Washington to Jakarta, Surabaya, Sydney and Bali, then home through Hong Kong and Seoul.">
+<meta property="og:url" content="https://www.ukemeturns60.com/tour">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>%F0%9F%8D%8B</text></svg>">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>%F0%9F%8D%B7</text></svg>">
 </head>
 <body>
 ${page}
